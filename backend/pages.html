@@ -1,0 +1,200 @@
+{{define "head"}}
+    <title>{{.Title}}</title>
+    {{if .Description}}<meta name="description" content="{{.Description}}">{{end}}
+    {{if .Origin}}<meta name="portfolio-origin" content="{{.Origin}}">{{end}}
+    {{if .NoIndex}}<meta name="robots" content="noindex">{{end}}
+    {{if .Canonical}}
+    <link rel="canonical" href="{{.Canonical}}">
+    <meta property="og:title" content="{{.Title}}">
+    <meta property="og:description" content="{{.Description}}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:url" content="{{.Canonical}}">
+    {{if .Image}}
+    <meta property="og:image" content="{{.Image}}">
+    <meta property="og:image:alt" content="{{.ImageAlt}}">
+    {{end}}
+    <meta name="twitter:card" content="{{if .Image}}summary_large_image{{else}}summary{{end}}">
+    {{end}}
+    {{if .Structured}}<script type="application/ld+json" id="portfolio-structured-data">{{.Structured}}</script>{{end}}
+{{end}}
+
+{{define "body"}}
+{{if eq .Kind "admin"}}
+  <main class="portfolio-wrap collection-page state-page">
+    <h1>{{.Heading}}</h1>
+    <p>Halaman admin memerlukan JavaScript.</p>
+    <a href="/">Kembali ke beranda</a>
+  </main>
+{{else}}
+  <div class="portfolio-site">
+    <a href="#main" class="skip-link">Lewati ke konten</a>
+    <header class="portfolio-bar">
+      <nav class="portfolio-wrap server-nav" aria-label="Navigasi utama">
+        {{range .Nav}}<a href="{{.Path}}">{{.Label}}</a>{{end}}
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      {{if eq .Kind "home"}}
+        {{$profile := .Snapshot.Profile}}
+        <section class="portfolio-stage" aria-labelledby="portfolio-name">
+          <div class="stage-metadata"><span>{{$profile.Role}}</span><span>{{$profile.Location}}</span></div>
+          {{$name := heroName .Heading}}
+          <h1 id="portfolio-name"><span class="stage-name">{{index $name 0}}</span>{{with index $name 1}} <span class="stage-surname">{{.}}</span>{{end}}</h1>
+          {{with image $profile.PhotoURL}}
+            {{if eq . "/media/avatar-demo.webp"}}
+              <img class="stage-portrait stage-avatar-poster" src="/media/avatar-demo.webp" alt="Ilustrasi karakter {{$profile.Name}}" fetchpriority="high">
+            {{else}}
+              <img class="stage-portrait" src="{{.}}" alt="Foto {{$profile.Name}}" fetchpriority="high">
+            {{end}}
+          {{end}}
+          <div class="stage-floor">
+            <p class="stage-tagline">{{$profile.Headline}}</p>
+            <a class="stage-down" href="#work">Jelajahi karya</a>
+          </div>
+        </section>
+        <section id="about" class="home-about" aria-labelledby="about-title">
+          <div class="portfolio-wrap home-about-layout">
+            <div class="home-about-copy">
+              <h2 id="about-title">Tentang saya<span>.</span></h2>
+              <div class="home-about-bio">
+                <p class="about-lead">{{$profile.Intro}}</p>
+                <div class="about-bio">{{range paragraphs $profile.About}}<p>{{.}}</p>{{end}}</div>
+                <a href="/experience" class="portfolio-link">Lihat riwayat kerja</a>
+              </div>
+            </div>
+            <figure class="about-portrait">
+              <img src="{{.Image}}" alt="Potret {{$profile.Name}}" width="854" height="1280" loading="lazy" decoding="async">
+            </figure>
+            <section class="about-footprint" aria-labelledby="about-focus-title">
+              <h3 id="about-focus-title">Fokus teknis</h3>
+              <div class="about-domains">
+                <div class="about-domain">
+                  <h4>AI-assisted development</h4>
+                  <ul class="about-tools"><li>Claude</li><li>ChatGPT</li><li>Gemini</li><li>Kimi</li><li>Cursor</li><li>Antigravity</li></ul>
+                </div>
+                <div class="about-domain">
+                  <h4>Publikasi ilmiah</h4>
+                  <ul class="about-tools"><li>LaTeX</li><li>Overleaf</li></ul>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+        <section id="work" class="portfolio-wrap home-paths" aria-labelledby="explore-title">
+          <h2 id="explore-title">Jelajahi portfolio</h2>
+          <div class="path-grid">
+            {{range .Nav}}{{if ne .Path "/"}}<a class="path-entry" href="{{.Path}}"><h3>{{.Label}}</h3></a>{{end}}{{end}}
+          </div>
+          {{if .Projects}}
+            <h3>Proyek unggulan</h3>
+            <ul class="server-projects">{{range .Projects}}{{template "project-summary" .}}{{end}}</ul>
+          {{end}}
+        </section>
+      {{else}}
+        <div class="portfolio-wrap collection-page">
+          <header class="collection-heading">
+            <h1>{{.Heading}}</h1>
+            {{if eq .Kind "projects"}}<p>{{.Description}}</p>{{end}}
+            {{if eq .Kind "case"}}<p>{{.Project.Summary}}</p>{{end}}
+          </header>
+          {{if eq .Kind "projects"}}
+            {{with .Project}}
+              <section class="server-section">
+                <h2><a href="{{workLink .}}">{{.Title}}</a></h2>
+                <p>{{.Summary}}</p>
+              </section>
+            {{end}}
+            <ul class="server-projects">{{range .Projects}}{{template "project-summary" .}}{{end}}</ul>
+          {{else if eq .Kind "experience"}}
+            <div class="career-columns">
+              <section id="experience" class="experience-section">
+                <h2>Riwayat kerja</h2>
+                <div class="experience-timeline">
+                  {{range .Snapshot.Experiences}}
+                    <article class="experience-item">
+                      <p class="experience-date">{{slice .Start 0 4}} — {{if .End}}{{slice .End 0 4}}{{else}}Sekarang{{end}}</p>
+                      <div>
+                        <h3>{{.Role}}</h3>
+                        <p class="experience-company">{{.Company}}</p>
+                        {{if .Location}}<p class="experience-location">{{.Location}}</p>{{end}}
+                        <p class="project-prose">{{.Details}}</p>
+                      </div>
+                    </article>
+                  {{end}}
+                </div>
+              </section>
+              <section id="contact" class="career-contact">
+                <h2>Kontak</h2>
+                {{if .Snapshot.Profile.Available}}<p>Terbuka untuk peluang dan kolaborasi</p>{{end}}
+                <div class="contact-actions">
+                  {{with whatsapp .Snapshot.Profile}}<a class="contact-action contact-action-primary" href="{{.}}">WhatsApp</a>{{end}}
+                  {{if .Snapshot.HasCV}}<a class="contact-action" href="/api/cv" download>Unduh CV</a>{{end}}
+                </div>
+                <div class="contact-links">
+                  {{with .Snapshot.Profile.Email}}<a href="mailto:{{.}}">{{.}}</a>{{end}}
+                  {{with external .Snapshot.Profile.GithubURL}}<a href="{{.}}">GitHub</a>{{end}}
+                  {{with external .Snapshot.Profile.LinkedinURL}}<a href="{{.}}">LinkedIn</a>{{end}}
+                </div>
+              </section>
+            </div>
+          {{else if eq .Kind "case"}}
+            {{with .Project}}
+              <p class="work-meta">{{.Category}}{{with .Year}} / {{.}}{{end}}</p>
+              {{with .Tags}}<ul class="tags">{{range .}}<li>{{.}}</li>{{end}}</ul>{{end}}
+              <div class="case-links">
+                {{with external .DemoURL}}<a class="portfolio-link" href="{{.}}">Live demo</a>{{end}}
+                {{with external .GithubURL}}<a class="portfolio-link" href="{{.}}">Source code</a>{{end}}
+                {{with external .VideoURL}}<a id="case-demo" class="portfolio-link" href="{{.}}">Lihat demo video</a>{{end}}
+              </div>
+              {{if or .ImageURL .ImageURLs}}
+              <section class="case-gallery screenshot-gallery server-section" aria-label="Screenshot proyek">
+                <div class="screenshot-frame">
+                  <div class="screenshot-toolbar"><h2>Screenshot proyek</h2></div>
+                  <div class="case-gallery-grid">
+                    {{with image .ImageURL}}<a href="{{.}}" target="_blank" rel="noopener noreferrer"><img src="{{.}}" alt="Sampul {{$.Heading}}"></a>{{end}}
+                    {{range .ImageURLs}}{{if ne . $.Project.ImageURL}}{{with image .}}<a href="{{.}}" target="_blank" rel="noopener noreferrer"><img src="{{.}}" alt="Screenshot {{$.Heading}}" loading="lazy"></a>{{end}}{{end}}{{end}}
+                  </div>
+                </div>
+              </section>
+              {{end}}
+            {{end}}
+            {{if .CaseSections}}
+            <div class="case-reading">
+              {{if gt (len .CaseSections) 1}}
+                <nav class="case-contents" aria-label="Isi studi kasus">
+                  <p>Isi studi kasus</p>
+                  {{range $index, $section := .CaseSections}}<a href="#case-section-{{$index}}">{{.Heading}}</a>{{end}}
+                </nav>
+              {{end}}
+              <div class="case-story">
+                {{range $index, $section := .CaseSections}}
+                  <section class="case-section" id="case-section-{{$index}}">
+                    <h2>{{.Heading}}</h2>
+                    {{range .Paragraphs}}<p class="project-prose">{{.}}</p>{{end}}
+                  </section>
+                {{end}}
+              </div>
+            </div>
+            {{end}}
+          {{else}}
+            <a class="portfolio-link" href="/">Kembali ke beranda</a>
+          {{end}}
+        </div>
+      {{end}}
+    </main>
+    <footer class="portfolio-footer">
+      {{with .Snapshot}}<span>{{.Profile.Name}} · {{year}}</span>{{end}}
+      <div><a href="/#about">Tentang saya</a><a href="/experience#contact">Kontak</a></div>
+    </footer>
+  </div>
+{{end}}
+{{if .Snapshot}}<script type="application/json" id="portfolio-data">{{.Snapshot}}</script>{{end}}
+{{end}}
+
+{{define "project-summary"}}
+  <li>
+    <h3><a href="{{workLink .}}">{{.Title}}</a></h3>
+    <p>{{.Summary}}</p>
+  </li>
+{{end}}
