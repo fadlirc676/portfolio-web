@@ -4,7 +4,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Braces, Briefcase, Code
 import type { Experience, Profile, Project } from './model';
 import { profilePortrait, projectCollection, safeImageUrl, sortProjects } from './model';
 import { cn, ExternalLink, ProjectArt } from './ui';
-import { demoMode } from './runtime';
+import { demoMode, staticMode } from './runtime';
 import ExperienceSection from './ExperienceSection';
 import VideoPlayer from './VideoPlayer';
 import { youtubeId } from './video';
@@ -197,7 +197,7 @@ export function HomePage({ profile, projects, cvUrl, onAsk }: {
     <EducationSection/>
 
     <section className="portfolio-wrap home-paths" aria-label="AI Twin dan kontak">
-      <section className="home-twin" aria-labelledby="home-twin-title">
+      {!staticMode && <section className="home-twin" aria-labelledby="home-twin-title">
         <div className="home-twin-copy">
           <h2 id="home-twin-title">Tanya tentang saya</h2>
           <p>AI Twin bisa menjawab pertanyaan tentang pengalaman dan proyek di portfolio ini.</p>
@@ -215,7 +215,7 @@ export function HomePage({ profile, projects, cvUrl, onAsk }: {
             </button>
           </li>)}
         </ul>
-      </section>
+      </section>}
       <section className="home-contact" aria-labelledby="home-contact-title">
         <h2 id="home-contact-title">Mari terhubung</h2>
         {whatsapp || cvUrl ? <ContactActions whatsapp={whatsapp} cvUrl={cvUrl}/> :

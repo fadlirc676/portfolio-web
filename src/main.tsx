@@ -4,7 +4,7 @@ import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation } fr
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowUpRight, Briefcase, Braces, Check, ChevronRight, Gamepad2, Home, Menu, Sparkles, X } from 'lucide-react';
 import { loadPortfolio, errorMessage, readServerPortfolio } from './data';
-import { demoMode } from './runtime';
+import { demoMode, staticMode } from './runtime';
 import { defaultProfile } from './model';
 import { ExternalLink, Mark, Notice } from './ui';
 import { ArchivePage, CareerPage, EngineeringPage, HomePage, isInteractive, ProjectPage } from './PortfolioPages';
@@ -167,7 +167,7 @@ function PortfolioApp() {
         <ExternalLink href={profile.githubUrl}>GitHub <ArrowUpRight size={13}/></ExternalLink>
         <ExternalLink href={profile.linkedinUrl}>LinkedIn <ArrowUpRight size={13}/></ExternalLink>
         <Link to="/experience#contact">Kontak</Link>
-        <Link to="/admin">Admin</Link>
+        {!staticMode && <Link to="/admin">Admin</Link>}
       </div>
     </footer>
     <Suspense fallback={null}><AiTwin launch={twinLaunch} onClose={() => setTwinLaunch(null)}/></Suspense>
@@ -178,7 +178,7 @@ createRoot(document.getElementById('root')!).render(<StrictMode>
   <BrowserRouter>
     <Suspense fallback={<p role="status">Memuat…</p>}>
       <Routes>
-        <Route path="/admin/*" element={<Admin/>}/>
+        <Route path="/admin/*" element={staticMode ? <Navigate replace to="/"/> : <Admin/>}/>
         <Route path="*" element={<PortfolioApp/>}/>
       </Routes>
     </Suspense>

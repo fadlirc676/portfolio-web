@@ -1,4 +1,4 @@
-import { demoMode } from './runtime';
+import { demoMode, staticMode } from './runtime';
 import { api } from './http-api';
 import { defaultProfile, sortProjects, type Profile, type Project, type Experience } from './model';
 import { initialExperience } from './experience';
@@ -45,6 +45,9 @@ function demoData(): { profile: Profile; projects: Project[]; experiences: Exper
 }
 function saveDemo(data: ReturnType<typeof demoData>) { localStorage.setItem(DEMO_KEY, JSON.stringify(data)); }
 export async function loadPortfolio(admin = false) {
+  if (staticMode) {
+    return { profile: defaultProfile, cvUrl: '', projects: sortProjects(initialProjects.filter(p => p.published)), experiences: initialExperience.filter(e => e.published).sort((a, b) => a.order - b.order) };
+  }
   if (demoMode) {
     const data = demoData();
     const storedCv = localStorage.getItem(DEMO_CV_KEY) || '';
