@@ -143,9 +143,11 @@ function PortfolioApp() {
           <Icon size={16} aria-hidden="true"/><span>{label}</span>
         </Link>)}
       </nav>
-      <button type="button" className="portfolio-ask" aria-haspopup="dialog" onClick={event => openTwin(event.currentTarget)}>
+      {staticMode ? <Link to="/experience#contact" className="portfolio-ask">
+        <span>Kontak <ArrowUpRight size={15} aria-hidden="true"/></span>
+      </Link> : <button type="button" className="portfolio-ask" aria-haspopup="dialog" onClick={event => openTwin(event.currentTarget)}>
         <span><Sparkles size={15} aria-hidden="true"/> AI Twin</span>
-      </button>
+      </button>}
       <MobileNavigation section={section} inProject={!!project}/>
     </header><span className="portfolio-progress" aria-hidden="true"/></div>
 
@@ -170,7 +172,7 @@ function PortfolioApp() {
         {!staticMode && <Link to="/admin">Admin</Link>}
       </div>
     </footer>
-    <Suspense fallback={null}><AiTwin launch={twinLaunch} onClose={() => setTwinLaunch(null)}/></Suspense>
+    {!staticMode && <Suspense fallback={null}><AiTwin launch={twinLaunch} onClose={() => setTwinLaunch(null)}/></Suspense>}
   </div>;
 }
 
